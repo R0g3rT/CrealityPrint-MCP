@@ -1,6 +1,6 @@
 # Creality Print – MCP Mod
 
-**Unofficial mod of Creality Print 7.3.1 with a built-in Remote API for MCP (Model Context Protocol).**
+**Unofficial mod of Creality Print 7.3.3 with a built-in Remote API for MCP (Model Context Protocol).**
 Let an AI assistant such as Claude work directly in your running slicer: load models, change settings and
 profiles, slice, read the results and look at preview renders – every change is visible live in the GUI.
 
@@ -8,7 +8,7 @@ profiles, slice, read the results and look at preview renders – every change i
 >
 > 🇩🇪 **Deutsche Fassung:** [README.de.md](README.de.md)
 
-**Current version:** `7.3.1.6378-mcp.2` (Creality Print 7.3.1.6378 + mod release 2) · Windows x64
+**Current version:** `7.3.3.6461-mcp.3` (Creality Print 7.3.3.6461 + mod release 3) · Windows x64
 
 ---
 
@@ -41,7 +41,7 @@ Ask your assistant things like:
 
 ## Installation
 
-1. Download **`CrealityPrint_7.3.1.6378-mcp.2_Setup.exe`** from [Releases](https://github.com/R0g3rT/CrealityPrint-MCP/releases) and run it.
+1. Download **`CrealityPrint_7.3.3.6461-mcp.3_Setup.exe`** from [Releases](https://github.com/R0g3rT/CrealityPrint-MCP/releases) and run it.
    Alternatively use the portable ZIP: unpack anywhere and start `CrealityPrint.exe`.
 2. The mod installs to `Program Files\Creality Print MCP Mod` with its own start-menu entry and uninstaller.
    **An installed official Creality Print stays untouched** (separate folder, registry key and settings folder
@@ -101,7 +101,7 @@ Without the token the API answers `401 unauthorized`.
 ## Differences from official Creality Print
 
 - **No self-update:** an official update would remove the Remote API. Check this repository for new mod releases.
-- Version shows as `7.3.1.6378-mcp.N`; splash screen and *About* dialog mark the build as a mod.
+- Version shows as `7.3.3.6461-mcp.N`; splash screen and *About* dialog mark the build as a mod.
 - Log level and the *Allow deleting and replacing project files* switch (off by default) are in the *Remote API* section of the preferences.
 - Full list of changes, origins and licenses: **[MOD_NOTICE.md](MOD_NOTICE.md)**
 
@@ -119,7 +119,7 @@ Without the token the API answers `401 unauthorized`.
 
 | Component | Source | License |
 |---|---|---|
-| Creality Print 7.3.1 (base) | [CrealityOfficial/CrealityPrint](https://github.com/CrealityOfficial/CrealityPrint) | AGPL-3.0 |
+| Creality Print 7.3.3 (base) | [CrealityOfficial/CrealityPrint](https://github.com/CrealityOfficial/CrealityPrint) | AGPL-3.0 |
 | Remote API | OrcaSlicer MCP build by Max Ellis – [maxellis/OrcaSlicer](https://github.com/maxellis/OrcaSlicer) | AGPL-3.0 |
 | MCP server | [maxellis/orcaslicer-mcp](https://github.com/maxellis/orcaslicer-mcp) | AGPL-3.0 |
 
@@ -129,7 +129,7 @@ Creality's original README: [README.creality.md](README.creality.md).
 
 ## Building from source
 
-Branch `mcp-mod` = Creality Print `v7.3.1` + mod commits. Windows build: Visual Studio 2022 Build Tools
+Branch `mcp-mod` = Creality Print `v7.3.3` + mod commits. Windows build: Visual Studio 2022 Build Tools
 (C++ workload, Windows SDK 10.0.22000), CMake 3.28/3.29 (not 4.x), Strawberry Perl, Git; then Creality's
 `test_build.bat deps` and `test_build.bat slicer`. Installer: NSIS with `package/mod/installer_mod.nsi`.
 
