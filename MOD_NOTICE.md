@@ -1,6 +1,6 @@
 # Creality Print – MCP Mod (inoffiziell)
 
-**Version:** `7.3.3.6461-mcp.3` = Creality Print 7.3.3.6461 + Mod-Stand 3
+**Version:** `7.3.4.6465-mcp.4` = Creality Print 7.3.4.6465 + Mod-Stand 4
 **Gepflegt von:** R0g3rT
 **Lizenz:** AGPL-3.0 (wie Creality Print und OrcaSlicer)
 
@@ -11,7 +11,7 @@ slicen, Ergebnisse auswerten und Vorschaubilder abrufen.
 
 ## Versionsschema
 
-`<Creality-Version>-mcp.<Mod-Nummer>`, z. B. `7.3.3.6461-mcp.3`.
+`<Creality-Version>-mcp.<Mod-Nummer>`, z. B. `7.3.4.6465-mcp.4`.
 Die Mod-Nummer steigt bei jeder neuen Mod-Version (`CREALITYPRINT_MOD_NUMBER` in
 `src/slic3r/GUI/RemoteAPI/ModVersion.hpp`; Programm und Installer lesen sie von dort). Die Creality-Version steht in `version.inc`.
 
@@ -19,7 +19,7 @@ Die Mod-Nummer steigt bei jeder neuen Mod-Version (`CREALITYPRINT_MOD_NUMBER` in
 
 | Baustein | Herkunft | Lizenz |
 |---|---|---|
-| Creality Print 7.3.3 (Basis) | Creality – github.com/CrealityOfficial/CrealityPrint | AGPL-3.0 |
+| Creality Print 7.3.4 (Basis) | Creality – github.com/CrealityOfficial/CrealityPrint | AGPL-3.0 |
 | Remote API (HTTP/WebSocket im Programm) | OrcaSlicer-MCP-Build von Max Ellis – github.com/maxellis/OrcaSlicer (Branch `remote-api-242`) | AGPL-3.0 |
 | MCP-Server (separates Programm) | orcaslicer-mcp von Max Ellis – github.com/maxellis/orcaslicer-mcp | AGPL-3.0 |
 
@@ -30,7 +30,7 @@ Herkunftskette von Creality Print selbst (laut Creality):
 - Bambu Studio basiert auf **PrusaSlicer** (Prusa Research) und **SuperSlicer** (Merill)
 - PrusaSlicer wurde ursprünglich auf Basis von **Slic3r** (Alessandro Ranellucci und RepRap-Gemeinschaft) entwickelt
 
-## Änderungen gegenüber Creality Print 7.3.3
+## Änderungen gegenüber Creality Print 7.3.4
 
 - Remote API (`src/slic3r/GUI/RemoteAPI/`): Port, Token-Pflicht, standardmäßig aus, nur 127.0.0.1 (LAN optional)
 - Creality-Anpassungen: Kamera-Blickwinkel, G-Code-Renderer, Preset-Auswahl, Zeit pro Druckbereich aus `roles_times`, Statusmeldung beim Laden der Vorschau
