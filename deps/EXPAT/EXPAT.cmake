@@ -26,6 +26,9 @@ if (MSVC)
     set(_expat_compat
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${DESTDIR}/lib/libexpatMD.lib" "${DESTDIR}/lib/expat.lib"
+        # MCP-Mod: statische expat fuer alle Nutzer kenntlich machen (XML_STATIC)
+        COMMAND ${CMAKE_COMMAND} -DHEADER=${DESTDIR}/include/expat_external.h
+            -P ${CMAKE_CURRENT_LIST_DIR}/expat-static-header.cmake
     )
     if (DEP_DEBUG)
         list(APPEND _expat_compat
