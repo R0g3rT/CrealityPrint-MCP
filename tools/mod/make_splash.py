@@ -34,8 +34,10 @@ cx, cy = (W - 62) * S, 62 * S  # Bandmitte nahe der Ecke
 for img, off in ((shadow, 4 * S), (band, 0)):
     layer.alpha_composite(img, (int(cx - img.width / 2) + off, int(cy - img.height / 2) + off))
 
-# 2) Plakette in der linken Leiste (unter Logo und Trennstrich, ueber dem Ladetext)
-px, py, pw, ph = 32, 372, 196, 44
+# 2) Plakette rechts unten im Foto. Seit Creality 8.0 zeichnet das Programm Ladetext und
+#    Version selbst in die linke Leiste (DrawSplashText, y 50-100 %), dort waere sie verdeckt.
+pw, ph = 196, 44
+px, py = W - pw - 20, H - ph - 18
 d.rounded_rectangle([px * S, py * S, (px + pw) * S, (py + ph) * S], radius=8 * S,
                     fill=(255, 255, 255, 235), outline=(220, 224, 228, 255), width=S)
 d.rounded_rectangle([px * S, py * S, (px + 5) * S, (py + ph) * S], radius=3 * S, fill=ORANGE)
