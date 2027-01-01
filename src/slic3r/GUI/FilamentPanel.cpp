@@ -5152,7 +5152,8 @@ AutoMappingPreparation prepare_auto_mapping(const DM::Device& device_data,
 // Resolve device names without changing a combobox or a live preset selection.
 std::string resolve_device_filament_preset(const Slic3r::PresetBundle& bundle,
                                           const std::string& current_name,
-                                          const std::string& requested_name)
+                                          const std::string& requested_name,
+                                          const std::string& requested_vendor = {})
 {
     const std::string clean_name = Slic3r::Preset::remove_suffix_modified(requested_name);
     if (clean_name.empty())
@@ -5160,6 +5161,31 @@ std::string resolve_device_filament_preset(const Slic3r::PresetBundle& bundle,
     const auto selectable = [&current_name](const Slic3r::Preset& preset) {
         return preset.name == current_name || (preset.is_visible && preset.is_compatible);
     };
+    // MCP mod: the device reports vendor and name separately (e.g. SUNLU / "Hyper PLA").
+    // A name-only lookup picks Creality's own "Hyper PLA" system preset even when the user
+    // has a preset for that vendor. Prefer a compatible user preset of the reported vendor
+    // whose name before '@' is "<name>" or "<vendor> <name>".
+    if (!requested_vendor.empty()) {
+        const std::string vendor_key = normalize_material_field(requested_vendor);
+        const std::string plain_key  = normalize_material_field(clean_name);
+        const std::string prefix_key = normalize_material_field(requested_vendor + " " + clean_name);
+        const Slic3r::Preset* plain_hit = nullptr;
+        for (const auto& preset : bundle.filaments.get_presets()) {
+            if (preset.is_default || preset.is_system || !selectable(preset))
+                continue;
+            const auto* vendor_opt = preset.config.option<Slic3r::ConfigOptionStrings>("filament_vendor");
+            if (vendor_opt == nullptr || vendor_opt->values.empty() ||
+                normalize_material_field(vendor_opt->values.front()) != vendor_key)
+                continue;
+            const std::string key = normalize_material_field(material_name_prefix(preset.name));
+            if (key == prefix_key)
+                return preset.name;
+            if (key == plain_key && plain_hit == nullptr)
+                plain_hit = &preset;
+        }
+        if (plain_hit != nullptr)
+            return plain_hit->name;
+    }
     if (const auto* preset = bundle.filaments.find_preset(clean_name, false))
         return selectable(*preset) ? preset->name : std::string();
 
@@ -5260,7 +5286,7 @@ std::vector<Slic3r::GUI::DeviceFilamentChoice> Slic3r::GUI::build_device_filamen
             if (!multi) {
                 // In single-diameter mode rows select material and color only. If a
                 // device material has no compatible preset, preserve the current recipe.
-                choice.preset_name = resolve_device_filament_preset(bundle, current, material.name);
+                choice.preset_name = resolve_device_filament_preset(bundle, current, material.name, material.vendor);
                 if (choice.preset_name.empty() && !material.type.empty())
                     choice.preset_name = resolve_device_filament_preset(bundle, current, "Generic " + material.type);
                 if (choice.preset_name.empty())
@@ -5288,7 +5314,9 @@ std::vector<Slic3r::GUI::DeviceFilamentChoice> Slic3r::GUI::build_device_filamen
                 choice.physical_nozzle = int(physical);
                 choice.nozzle_diameter = variant.nozzle_diameter;
                 choice.nozzle_volume_type = variant.nozzle_volume_type;
-                choice.preset_name = exact ? exact->name : resolve_device_filament_preset(bundle, current, material.name);
+                choice.preset_name = resolve_device_filament_preset(bundle, current, material.name, material.vendor);
+                if (choice.preset_name.empty() && exact)
+                    choice.preset_name = exact->name;
                 if (choice.preset_name.empty() && !material.type.empty())
                     choice.preset_name = resolve_device_filament_preset(bundle, current, "Generic " + material.type);
                 choice.preset_name = bundle.resolve_device_filament_recipe(choice.preset_name, physical, variant).name;
@@ -5547,10 +5575,17 @@ void FilamentPanel::apply_auto_mapping_filament(std::vector<std::pair<int, DM::M
                 labels = {};
             }
             if (!requested_name.empty()) {
-                const std::string resolved = resolve_device_filament_preset(staged, final_names[i], requested_name);
+                std::string resolved = resolve_device_filament_preset(staged, final_names[i], requested_name,
+                                                                      material.second.vendor);
+                // MCP mod: an unknown name no longer aborts the whole mapping; fall back to
+                // "Generic <type>" and otherwise keep this slot's current preset.
+                if (resolved.empty() && !material.second.type.empty())
+                    resolved = resolve_device_filament_preset(staged, final_names[i], "Generic " + material.second.type);
                 if (resolved.empty())
-                    throw Slic3r::ConfigurationError("Filament preset not found: " + requested_name);
-                final_names[i] = resolved;
+                    BOOST_LOG_TRIVIAL(warning) << "Auto filament mapping: no preset for " << requested_name
+                                               << ", keeping " << final_names[i];
+                else
+                    final_names[i] = resolved;
             }
             final_colors[i] = material.second.color;
             sync_labels[i] = labels;
