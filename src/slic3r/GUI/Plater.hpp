@@ -506,6 +506,8 @@ public:
     AuxiliariesInfo& get_auxiliaries_info() { return m_auxiliaries_info;}
 
     void update(bool conside_update_flag = false, bool force_background_processing_update = false);
+    // MCP mod: let the automatic slicing pick up the current plate right away (if enabled).
+    void request_auto_slice();
     //BBS
     void object_list_changed();
 

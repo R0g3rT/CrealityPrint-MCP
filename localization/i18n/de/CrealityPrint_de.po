@@ -29418,3 +29418,9 @@ msgstr "Löschen und Überschreiben von Projektdateien erlauben"
 
 msgid "Off (recommended): the API can save, open and rename project files, but cannot delete a .3mf file or save or move a project over one that already exists. A deleted file does not go to the trash."
 msgstr "Aus (empfohlen): Die API kann Projektdateien speichern, öffnen und umbenennen, aber keine .3mf-Datei löschen oder ein Projekt über eine bestehende Datei speichern oder verschieben. Gelöschte Dateien landen nicht im Papierkorb."
+
+msgid "Auto-slice after changes"
+msgstr "Automatisch slicen nach Änderungen"
+
+msgid "Slice the current plate automatically a moment after the model or settings change."
+msgstr "Slict die aktuelle Druckplatte automatisch kurz nachdem sich Modell oder Einstellungen geändert haben."

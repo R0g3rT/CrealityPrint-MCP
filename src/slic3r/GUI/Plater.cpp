@@ -11470,6 +11470,12 @@ struct Plater::priv
     int  m_cur_slice_plate;
     // BBS: m_slice_all in .gcode.3mf file case, set true when slice all
     bool m_slice_all_only_has_gcode{false};
+    // MCP mod: automatic slicing after changes (app config "auto_slice", View menu / Preferences).
+    wxTimer                               m_auto_slice_timer;
+    std::chrono::steady_clock::time_point m_auto_slice_dirty_since{};
+    bool                                  m_auto_slice_dirty{false};
+    bool                                  m_auto_slice_running{false};
+    void                                  on_auto_slice_timer();
     bool m_defer_download_import_arrange {false};
     std::string m_model_before_project_reset;
     bool m_imported_foreign_nozzle_project = false;
@@ -12928,6 +12934,13 @@ Plater::priv::priv(Plater* q, MainFrame* main_frame)
         // BBS: set on_slice to false
         q->Bind(EVT_GLVIEWTOOLBAR_PREVIEW, [q](SimpleEvent&) { q->select_view_3D("Preview", false); });
         q->Bind(EVT_GLTOOLBAR_SLICE_PLATE, &priv::on_action_slice_plate, this);
+        {
+            // MCP mod: poll for pending automatic slicing (cheap, GUI thread only).
+            const int auto_slice_timer_id = wxWindow::NewControlId();
+            m_auto_slice_timer.SetOwner(q, auto_slice_timer_id);
+            q->Bind(wxEVT_TIMER, [this](wxTimerEvent&) { on_auto_slice_timer(); }, auto_slice_timer_id);
+            m_auto_slice_timer.Start(500);
+        }
         q->Bind(EVT_GLTOOLBAR_SLICE_ALL, &priv::on_action_slice_all, this);
         q->Bind(EVT_GLTOOLBAR_PRINT_PLATE, &priv::on_action_print_plate, this);
         q->Bind(EVT_PRINT_FROM_SDCARD_VIEW, &priv::on_action_print_plate_from_sdcard, this);
@@ -18633,6 +18646,11 @@ unsigned int Plater::priv::update_background_process(bool force_validation, bool
 
     // BBS: add slicing related logs
     BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << boost::format(": background process apply result=%1%") % invalidated;
+    // MCP mod: remember the change for automatic slicing; the timer waits until editing pauses.
+    if (invalidated == Print::APPLY_STATUS_INVALIDATED) {
+        m_auto_slice_dirty       = true;
+        m_auto_slice_dirty_since = std::chrono::steady_clock::now();
+    }
     if (background_process.empty())
         view3D->get_canvas3d()->reset_sequential_print_clearance();
 
@@ -21909,8 +21927,54 @@ BOOST_LOG_TRIVIAL(debug) << __FUNCTION__ << ":received slice plate event\n";
                 // CR30机型,屏蔽裙边生成
         
         q->reslice();
-        q->select_view_3D("Preview");
+        // MCP mod: automatic slicing keeps the user's current view.
+        if (!m_auto_slice_running)
+            q->select_view_3D("Preview");
     }
+}
+
+void Plater::request_auto_slice()
+{
+    p->m_auto_slice_dirty       = true;
+    p->m_auto_slice_dirty_since = std::chrono::steady_clock::now() - std::chrono::seconds(2);
+}
+
+// MCP mod: automatic slicing. Slices the current plate once a change has rested for 1.5 s
+// and nothing else is in progress (dragging, gizmo editing, dialogs, API tasks, UI jobs).
+void Plater::priv::on_auto_slice_timer()
+{
+    auto* cfg = wxGetApp().app_config;
+    if (cfg == nullptr || !cfg->get_bool("auto_slice")) {
+        m_auto_slice_dirty = false;
+        return;
+    }
+    if (!m_auto_slice_dirty || m_auto_slice_running)
+        return;
+    PartPlate* plate = partplate_list.get_curr_plate();
+    if (plate == nullptr || plate->is_slice_result_valid() || plate->empty() || !plate->has_printable_instances() ||
+        q->only_gcode_mode() || q->using_exported_file()) {
+        m_auto_slice_dirty = false;
+        return;
+    }
+    if (std::chrono::steady_clock::now() - m_auto_slice_dirty_since < std::chrono::milliseconds(1500))
+        return;
+    if (background_process.running() || !m_worker.is_idle() || Slic3r::GUI::RemoteAPI::Controller::api_ui_task_active())
+        return;
+    auto* frame = wxGetApp().mainframe;
+    if (frame == nullptr || !frame->IsEnabled() || !(q->is_view3D_shown() || q->is_preview_shown()))
+        return;
+    const wxMouseState mouse = wxGetMouseState();
+    if (mouse.LeftIsDown() || mouse.RightIsDown() || mouse.MiddleIsDown())
+        return;
+    if (view3D == nullptr || view3D->get_canvas3d()->get_gizmos_manager().is_in_editing_mode(false))
+        return;
+
+    m_auto_slice_dirty   = false;
+    m_auto_slice_running = true;
+    BOOST_LOG_TRIVIAL(info) << "Auto-slice: slicing plate " << partplate_list.get_curr_plate_index();
+    SimpleEvent evt(EVT_GLTOOLBAR_SLICE_PLATE);
+    on_action_slice_plate(evt);
+    m_auto_slice_running = false;
 }
 
 // BBS: GUI refactor: slice all

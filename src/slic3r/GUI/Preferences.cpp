@@ -2096,6 +2096,10 @@ wxWindow* PreferencesDialog::create_general_page()
     sizer_page->Add(create_item_checkbox(_L("Bypass proxy for LAN printers"), page,
         _L("Connect directly to LAN printers. Turn this off to use your proxy settings."), 50,
         RemotePrint::LanPrinterProxy::config_key), 0, wxTOP, FromDIP(3));
+    sizer_page->AddSpacer(FromDIP(5));
+    sizer_page->Add(create_item_checkbox(_L("Auto-slice after changes"), page,
+        _L("Slice the current plate automatically a moment after the model or settings change."),
+        50, "auto_slice"), 0, wxTOP, FromDIP(3));
 
     // Remote API (MCP): Ein/Aus, LAN-Freigabe, Token zum Kopieren.
     // Gestartet/gestoppt wird beim Schliessen des Dialogs (GUI_App::open_preferences).

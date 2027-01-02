@@ -4066,6 +4066,20 @@ void MainFrame::init_menubar_as_editor()
             this);
 
         viewMenu->AppendSeparator();
+        // MCP mod: automatic slicing switch.
+        append_menu_check_item(viewMenu, wxID_ANY, _L("Auto-slice after changes"),
+            _L("Slice the current plate automatically a moment after the model or settings change."),
+            [this](wxCommandEvent&) {
+                auto* cfg = wxGetApp().app_config;
+                const bool on = !cfg->get_bool("auto_slice");
+                cfg->set_bool("auto_slice", on);
+                cfg->save();
+                if (on && m_plater)
+                    m_plater->request_auto_slice();
+            }, this,
+            []() { return true; }, []() { return wxGetApp().app_config->get_bool("auto_slice"); }, this);
+
+        viewMenu->AppendSeparator();
         append_menu_check_item(viewMenu, wxID_ANY, _L("Show &Labels") + "\t" + ctrl + "E", _L("Show object labels in 3D scene"),
             [this](wxCommandEvent&) { m_plater->show_view3D_labels(!m_plater->are_view3D_labels_shown()); m_plater->get_current_canvas3D()->post_event(SimpleEvent(wxEVT_PAINT)); }, this,
             [this]() { return m_plater->is_view3D_shown(); }, [this]() { return m_plater->are_view3D_labels_shown(); }, this);
